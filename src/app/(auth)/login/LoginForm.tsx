@@ -62,14 +62,12 @@ export function LoginForm() {
       console.error("e", e);
       // timeout error
       if (e instanceof Error && e.name === "TimeoutError") {
-        toast.error(
-          "通信がタイムアウトしました。通信環境をご確認のうえ、再度お試しください。",
-        );
+        toast.error(ERROR_MESSAGES.COMMON.TIMEOUT_ERORR);
         return;
       }
 
       // offline/server down error
-      toast.error("通信エラーが発生しました。時間をおいて再度お試しください。");
+      toast.error(ERROR_MESSAGES.COMMON.INTERNAL_SERVER_ERROR);
     } finally {
       setSubmitted(false);
     }
@@ -81,18 +79,19 @@ export function LoginForm() {
       <p className="auth-description">
         アカウントにログインして、投資体験を続けましょう。
       </p>
-      <button
+      {/* <button
         type="button"
         className="social-button"
         onClick={() => setSubmitted(true)}
+        disabled={submitted}
       >
         <span className="google-mark">G</span>Googleで続ける
-      </button>
-      <div className="auth-divider">
+      </button> */}
+      {/* <div className="auth-divider">
         <span />
         またはメールアドレスで
         <span />
-      </div>
+      </div> */}
       <form onSubmit={handleSubmit(onSubmit)} className="auth-form">
         <label className="auth-field">
           <span>メールアドレス</span>
@@ -112,15 +111,7 @@ export function LoginForm() {
         <label className="auth-field">
           <span className="field-label-row">
             パスワード{" "}
-            <Link
-              href="#password-reset"
-              onClick={(e) => {
-                e.preventDefault();
-                setSubmitted(true);
-              }}
-            >
-              パスワードをお忘れですか？
-            </Link>
+            <Link href="/forgot-password">パスワードをお忘れですか？</Link>
           </span>
           <div className="auth-input-wrap">
             <LockKeyhole size={17} />
@@ -158,14 +149,9 @@ export function LoginForm() {
           ログイン状態を保持
         </label>
 
-        <button className="auth-submit" type="submit">
+        <button className="auth-submit" type="submit" disabled={submitted}>
           ログイン <ArrowRight size={16} />
         </button>
-        {submitted && (
-          <p role="status" className="auth-feedback">
-            画面プレビューです。ログイン機能はまだ接続されていません。
-          </p>
-        )}
       </form>
       <p className="auth-switch">
         アカウントをお持ちでないですか？{" "}

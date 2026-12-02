@@ -1,3 +1,4 @@
+import { ErrorCodes } from "@/constrants/status-codes";
 import { setAuthCookie } from "@/lib/auth/cookie";
 import { generateToken } from "@/lib/auth/jwt";
 import { verifyPassword } from "@/lib/db/password";
@@ -7,6 +8,16 @@ import { NextRequest, NextResponse } from "next/server";
 export async function POST(request: NextRequest) {
   try {
     const { email, password } = await request.json();
+    if (!email || !password) {
+      NextResponse.json(
+        {
+          message: "必須項目を入力してください",
+        },
+        {
+          status: ErrorCodes.BAD_REQUEST,
+        },
+      );
+    }
 
     // get current user
     const getHashedPassword = `
@@ -19,7 +30,7 @@ export async function POST(request: NextRequest) {
     if (!user) {
       return NextResponse.json(
         { message: "メールアドレスまたはパスワードが正しくありません。" },
-        { status: 401 },
+        { status: ErrorCodes.UNAUTHORIZED },
       );
     }
 
@@ -29,7 +40,7 @@ export async function POST(request: NextRequest) {
     if (!isValid) {
       return NextResponse.json(
         { message: "メールアドレスまたはパスワードが正しくありません。" },
-        { status: 401 },
+        { status: ErrorCodes.UNAUTHORIZED },
       );
     }
 
@@ -43,7 +54,7 @@ export async function POST(request: NextRequest) {
       {
         message: "ログインに成功しました",
       },
-      { status: 200 },
+      { status: ErrorCodes.SUCCESS },
     );
   } catch (e: unknown) {
     console.error("e", e);
@@ -52,7 +63,7 @@ export async function POST(request: NextRequest) {
       {
         message: "予期せぬエラーが発生しました",
       },
-      { status: 500 },
+      { status: ErrorCodes.INTERNAL_SERVER_ERROR },
     );
   }
 }

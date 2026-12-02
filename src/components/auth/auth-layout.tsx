@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Activity, ArrowUpRight, ChartNoAxesCombined, ShieldCheck, Sparkles } from "lucide-react";
 
-export function AuthLayout({ children, mode }: Readonly<{ children: React.ReactNode; mode: "login" | "signup" }>) {
+export function AuthLayout({ children, mode }: Readonly<{ children: React.ReactNode; mode: "login" | "signup" | "reset" }>) {
   return <main className="auth-shell" data-auth-mode={mode}>
     <section className="auth-story">
       <Link href="/dashboard" className="auth-brand"><span className="brand-mark"><Activity size={19}/></span><span className="brand-name">invest<span>lab</span></span></Link>

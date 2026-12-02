@@ -16,6 +16,7 @@ import { useForm } from "react-hook-form";
 import { CreateUserInput, createUserSchema } from "@/app/schemas/signup";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { ERROR_MESSAGES } from "@/constrants/error-messages";
 
 export function SignupForm() {
   const [showPassword, setShowPassword] = useState(false),
@@ -65,14 +66,12 @@ export function SignupForm() {
       console.error("e", e);
       // timeout error
       if (e instanceof Error && e.name === "TimeoutError") {
-        toast.error(
-          "通信がタイムアウトしました。通信環境をご確認のうえ、再度お試しください。",
-        );
+        toast.error(ERROR_MESSAGES.COMMON.TIMEOUT_ERORR);
         return;
       }
 
       // offline/server down error
-      toast.error("通信エラーが発生しました。時間をおいて再度お試しください。");
+      toast.error(ERROR_MESSAGES.COMMON.INTERNAL_SERVER_ERROR);
     } finally {
       setSubmitted(false);
     }
@@ -169,14 +168,9 @@ export function SignupForm() {
         {errors.checkbox && (
           <p className="error-message">{errors.checkbox.message}</p>
         )}
-        <button className="auth-submit" type="submit">
+        <button className="auth-submit" type="submit" disabled={submitted}>
           無料でアカウントを作成 <ArrowRight size={16} />
         </button>
-        {submitted && (
-          <p role="status" className="auth-feedback">
-            画面プレビューです。アカウント登録機能はまだ接続されていません。
-          </p>
-        )}
       </form>
       <p className="auth-switch">
         すでにアカウントをお持ちですか？{" "}

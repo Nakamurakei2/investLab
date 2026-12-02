@@ -1,3 +1,4 @@
+import { ErrorCodes } from "@/constrants/status-codes";
 import { setAuthCookie } from "@/lib/auth/cookie";
 import { generateToken } from "@/lib/auth/jwt";
 import { hashPassword } from "@/lib/db/password";
@@ -16,7 +17,7 @@ export async function POST(request: NextRequest) {
           message: "必須項目を入力してください",
         },
         {
-          status: 400,
+          status: ErrorCodes.BAD_REQUEST,
         },
       );
     }
@@ -56,7 +57,7 @@ export async function POST(request: NextRequest) {
         createdAt: rows.created_at,
       },
       {
-        status: 201,
+        status: ErrorCodes.CREATED,
       },
     );
   } catch (e: unknown) {
@@ -70,14 +71,14 @@ export async function POST(request: NextRequest) {
             "入力されたメールアドレスは登録できないか、すでに使用されている可能性があります。",
         },
         {
-          status: 500,
+          status: ErrorCodes.INTERNAL_SERVER_ERROR,
         },
       );
     }
 
     return NextResponse.json(
       { message: "予期せぬエラーが発生しました" },
-      { status: 500 },
+      { status: ErrorCodes.INTERNAL_SERVER_ERROR },
     );
   }
 }

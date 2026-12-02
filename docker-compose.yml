@@ -38,10 +38,20 @@ services:
       - /app/node_modules
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-investlab}:${POSTGRES_PASSWORD}@postgres
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      SMTP_FROM: "InvestLab <noreply@investlab.local>"
     depends_on:
       postgres:
         condition: service_healthy
     command: npm run dev
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: investlab-mailpit
+    ports:
+      - "1025:1025" # SMTP送信ポート
+      - "8025:8025" # ブラウザで受信メールを見るWeb画面
 
 volumes:
   investlab-postgres-data:
