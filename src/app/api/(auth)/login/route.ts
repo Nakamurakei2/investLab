@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
   try {
     const { email, password } = await request.json();
     if (!email || !password) {
-      NextResponse.json(
+      return NextResponse.json(
         {
           message: "必須項目を入力してください",
         },

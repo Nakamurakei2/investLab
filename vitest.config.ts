@@ -8,5 +8,10 @@ export default defineConfig({
       "server-only": path.resolve(__dirname, "tests/server-only.ts"),
     },
   },
-  test: { environment: "node", include: ["tests/unit/**/*.test.ts"], clearMocks: true },
+  test: {
+    environment: "jsdom",
+    include: ["tests/unit/**/*.test.ts", "src/__tests__/**/*.test.{ts,tsx}"],
+    clearMocks: true,
+    setupFiles: ["./vitest.setup.ts"],
+  },
 });
