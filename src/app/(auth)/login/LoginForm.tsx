@@ -14,6 +14,7 @@ import { useForm } from "react-hook-form";
 import { loginUserInput, LoginUserInput } from "@/app/schemas/login";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { ERROR_MESSAGES } from "@/constrants/error-messages";
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -34,6 +35,7 @@ export function LoginForm() {
   });
 
   const onSubmit = async (loginData: LoginUserInput) => {
+    if (submitted) return;
     setSubmitted(true);
 
     try {
@@ -92,7 +94,7 @@ export function LoginForm() {
         またはメールアドレスで
         <span />
       </div> */}
-      <form onSubmit={handleSubmit(onSubmit)} className="auth-form">
+      <form onSubmit={handleSubmit(onSubmit)} className="auth-form" noValidate>
         <label className="auth-field">
           <span>メールアドレス</span>
           <div className="auth-input-wrap">
@@ -110,7 +112,7 @@ export function LoginForm() {
         </label>
         <label className="auth-field">
           <span className="field-label-row">
-            パスワード{" "}
+            パスワード
             <Link href="/forgot-password">パスワードをお忘れですか？</Link>
           </span>
           <div className="auth-input-wrap">
