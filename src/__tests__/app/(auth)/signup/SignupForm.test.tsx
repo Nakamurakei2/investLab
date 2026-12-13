@@ -1,4 +1,5 @@
 import { SignupForm } from "@/app/(auth)/signup/SignupForm";
+import { ERROR_MESSAGES } from "@/constrants/error-messages";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
@@ -526,6 +527,93 @@ describe("「無料でアカウントを作成」ボタン押下時", () => {
         expect(pushMock).toHaveBeenCalledWith("/dashboard");
       },
       { timeout: 1500 },
+    );
+  });
+
+  it("サーバーダウン・オフライン時で通信失敗した場合、サーバーエラーのトーストが表示されること", async () => {
+    const user = userEvent.setup();
+
+    // mock fetch function
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<SignupForm />);
+
+    await user.type(screen.getByLabelText("お名前"), "あ");
+    await user.type(
+      screen.getByLabelText("メールアドレス"),
+      "test@example.com",
+    );
+    await user.type(screen.getByLabelText("パスワード"), "12345678");
+    await user.click(
+      screen.getByLabelText("利用規約とプライバシーポリシーに同意します"),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "無料でアカウントを作成" }),
+    );
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith(
+        ERROR_MESSAGES.COMMON.INTERNAL_SERVER_ERROR,
+      );
+    });
+  });
+
+  it("name, email, password, checkboxが正常に入力されている、10秒以上APIの処理がかかっている場合、「通信がタイムアウトしました。通信環境をご確認のうえ、再度お試しください。」が表示されること", async () => {
+    const user = userEvent.setup();
+
+    // 1. AbortSignal.timeout が呼ばれたら、テスト側から手動で発火できる signal を返す
+    const abortController = new AbortController();
+    const timeoutSpy = vi
+      .spyOn(AbortSignal, "timeout")
+      .mockReturnValue(abortController.signal);
+
+    // 2. signal の abort イベントを検知したら TimeoutError（Errorインスタンス）で reject する
+    const fetchMock = vi.fn().mockImplementation((_url, options) => {
+      return new Promise((_resolve, reject) => {
+        options?.signal?.addEventListener("abort", () => {
+          const timeoutError = new Error(
+            "The operation was aborted due to timeout",
+          );
+          timeoutError.name = "TimeoutError";
+          reject(timeoutError);
+        });
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<SignupForm />);
+
+    await user.type(screen.getByLabelText("お名前"), "あ");
+    await user.type(
+      screen.getByLabelText("メールアドレス"),
+      "test@example.com",
+    );
+    await user.type(screen.getByLabelText("パスワード"), "12345678");
+    await user.click(
+      screen.getByLabelText("利用規約とプライバシーポリシーに同意します"),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "無料でアカウントを作成" }),
+    );
+
+    // 3. 10秒（10000ms）のタイムアウトが設定されているか検証
+    expect(timeoutSpy).toHaveBeenCalledWith(10000);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    // 4. タイムアウトを発火させる
+    abortController.abort();
+
+    // 5. タイムアウト用のエラーメッセージが表示されることを確認
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith(
+        "通信がタイムアウトしました。通信環境をご確認のうえ、再度お試しください。",
+      );
+    });
+    expect(toast.error).not.toHaveBeenCalledWith(
+      ERROR_MESSAGES.COMMON.INTERNAL_SERVER_ERROR,
     );
   });
 });
