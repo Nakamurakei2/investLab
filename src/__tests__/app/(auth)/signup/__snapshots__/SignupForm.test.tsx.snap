@@ -1,0 +1,308 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`初期表示 > 初期表示のスナップショットが一致すること 1`] = `
+<div>
+  <div
+    class="auth-form-content signup-content"
+  >
+    <span
+      class="auth-overline"
+    >
+      START YOUR JOURNEY
+    </span>
+    <h2>
+      アカウントを作成
+    </h2>
+    <p
+      class="auth-description"
+    >
+      無料で登録して、自分だけの投資ラボを始めましょう。
+    </p>
+    <div
+      class="signup-benefit"
+    >
+      <span>
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-circle-check"
+          fill="none"
+          height="15"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="15"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <circle
+            cx="12"
+            cy="12"
+            r="10"
+          />
+          <path
+            d="m9 12 2 2 4-4"
+          />
+        </svg>
+        初期設定はかんたん1分
+      </span>
+      <span>
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-circle-check"
+          fill="none"
+          height="15"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="15"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <circle
+            cx="12"
+            cy="12"
+            r="10"
+          />
+          <path
+            d="m9 12 2 2 4-4"
+          />
+        </svg>
+        仮想資金で安心して体験
+      </span>
+    </div>
+    <form
+      class="auth-form signup-form"
+      novalidate=""
+    >
+      <label
+        class="auth-field"
+      >
+        <span>
+          お名前
+        </span>
+        <div
+          class="auth-input-wrap"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-user-round"
+            fill="none"
+            height="17"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="17"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="8"
+              r="5"
+            />
+            <path
+              d="M20 21a8 8 0 0 0-16 0"
+            />
+          </svg>
+          <input
+            autocomplete="name"
+            name="name"
+            placeholder="山田 太郎"
+            type="text"
+          />
+        </div>
+      </label>
+      <label
+        class="auth-field"
+      >
+        <span>
+          メールアドレス
+        </span>
+        <div
+          class="auth-input-wrap"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-mail"
+            fill="none"
+            height="17"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="17"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"
+            />
+            <rect
+              height="16"
+              rx="2"
+              width="20"
+              x="2"
+              y="4"
+            />
+          </svg>
+          <input
+            autocomplete="email"
+            name="email"
+            placeholder="you@example.com"
+            type="email"
+          />
+        </div>
+      </label>
+      <label
+        class="auth-field"
+      >
+        <span>
+          パスワード
+        </span>
+        <div
+          class="auth-input-wrap"
+        >
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-lock-keyhole"
+            fill="none"
+            height="17"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="17"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="16"
+              r="1"
+            />
+            <rect
+              height="12"
+              rx="2"
+              width="18"
+              x="3"
+              y="10"
+            />
+            <path
+              d="M7 10V7a5 5 0 0 1 10 0v3"
+            />
+          </svg>
+          <input
+            autocomplete="new-password"
+            minlength="8"
+            name="password"
+            placeholder="8文字以上で入力"
+            type="password"
+          />
+          <button
+            aria-label="パスワードを表示"
+            class="password-toggle"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-eye"
+              fill="none"
+              height="17"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="17"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"
+              />
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              />
+            </svg>
+          </button>
+        </div>
+      </label>
+      <label
+        class="remember-row terms-row"
+      >
+        <input
+          name="checkbox"
+          type="checkbox"
+        />
+        <span
+          class="fake-checkbox"
+        />
+        <span>
+          利用規約とプライバシーポリシーに同意します
+        </span>
+      </label>
+      <button
+        class="auth-submit"
+        type="submit"
+      >
+        無料でアカウントを作成 
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-arrow-right"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M5 12h14"
+          />
+          <path
+            d="m12 5 7 7-7 7"
+          />
+        </svg>
+      </button>
+    </form>
+    <p
+      class="auth-switch"
+    >
+      すでにアカウントをお持ちですか？
+       
+      <a
+        href="/login"
+      >
+        ログイン 
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-arrow-right"
+          fill="none"
+          height="14"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="14"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M5 12h14"
+          />
+          <path
+            d="m12 5 7 7-7 7"
+          />
+        </svg>
+      </a>
+    </p>
+  </div>
+</div>
+`;

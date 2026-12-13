@@ -18,8 +18,6 @@ import { ERROR_MESSAGES } from "@/constrants/error-messages";
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const router = useRouter();
 
   const {
@@ -31,13 +29,11 @@ export function LoginForm() {
     defaultValues: {
       email: "",
       password: "",
+      remember: false,
     },
   });
 
   const onSubmit = async (loginData: LoginUserInput) => {
-    if (submitted) return;
-    setSubmitted(true);
-
     try {
       const res = await fetch("api/login", {
         method: "POST",
@@ -70,8 +66,6 @@ export function LoginForm() {
 
       // offline/server down error
       toast.error(ERROR_MESSAGES.COMMON.INTERNAL_SERVER_ERROR);
-    } finally {
-      setSubmitted(false);
     }
   };
   return (
@@ -81,19 +75,6 @@ export function LoginForm() {
       <p className="auth-description">
         アカウントにログインして、投資体験を続けましょう。
       </p>
-      {/* <button
-        type="button"
-        className="social-button"
-        onClick={() => setSubmitted(true)}
-        disabled={submitted}
-      >
-        <span className="google-mark">G</span>Googleで続ける
-      </button> */}
-      {/* <div className="auth-divider">
-        <span />
-        またはメールアドレスで
-        <span />
-      </div> */}
       <form onSubmit={handleSubmit(onSubmit)} className="auth-form" noValidate>
         <label className="auth-field">
           <span>メールアドレス</span>
@@ -140,18 +121,14 @@ export function LoginForm() {
           )}
         </label>
         <label className="remember-row">
-          <input
-            type="checkbox"
-            checked={remember}
-            onChange={(e) => setRemember(e.target.checked)}
-          />
+          <input type="checkbox" {...register("remember")} />
           <span className="fake-checkbox">
             <Check size={12} />
           </span>
-          ログイン状態を保持
+          ログイン状態を保持~!
         </label>
 
-        <button className="auth-submit" type="submit" disabled={submitted}>
+        <button className="auth-submit" type="submit">
           ログイン <ArrowRight size={16} />
         </button>
       </form>

@@ -10,6 +10,9 @@ export async function generateToken(userId: number): Promise<string> {
     .sign(secret);
 }
 
+/**
+ * jwtトークンが正当なものかを判別
+ */
 export async function verifyToken(token: string) {
   try {
     const { payload } = await jwtVerify(token, secret);

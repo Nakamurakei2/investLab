@@ -20,8 +20,7 @@ import { ERROR_MESSAGES } from "@/constrants/error-messages";
 
 export function SignupForm() {
   const [showPassword, setShowPassword] = useState(false),
-    [accepted, setAccepted] = useState(false),
-    [submitted, setSubmitted] = useState(false);
+    [accepted, setAccepted] = useState(false);
   const router = useRouter();
 
   const {
@@ -39,8 +38,6 @@ export function SignupForm() {
   });
 
   const onSubmit = async (userInputs: CreateUserInput) => {
-    setSubmitted(true);
-
     try {
       const res = await fetch("api/register", {
         method: "POST",
@@ -72,8 +69,6 @@ export function SignupForm() {
 
       // offline/server down error
       toast.error(ERROR_MESSAGES.COMMON.INTERNAL_SERVER_ERROR);
-    } finally {
-      setSubmitted(false);
     }
   };
   return (
@@ -93,7 +88,11 @@ export function SignupForm() {
           仮想資金で安心して体験
         </span>
       </div>
-      <form onSubmit={handleSubmit(onSubmit)} className="auth-form signup-form">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="auth-form signup-form"
+        noValidate
+      >
         <label className="auth-field">
           <span>お名前</span>
           <div className="auth-input-wrap">
@@ -168,7 +167,7 @@ export function SignupForm() {
         {errors.checkbox && (
           <p className="error-message">{errors.checkbox.message}</p>
         )}
-        <button className="auth-submit" type="submit" disabled={submitted}>
+        <button className="auth-submit" type="submit">
           無料でアカウントを作成 <ArrowRight size={16} />
         </button>
       </form>
