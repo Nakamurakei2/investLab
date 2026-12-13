@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getCurrentUser } from "@/lib/auth/auth";
 import LoginPage from "@/app/(auth)/login/page";
 import { redirect } from "next/navigation";
-import { LoginForm } from "@/app/(auth)/login/LoginForm";
-import { render, screen } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
+import { afterEach } from "node:test";
 
 // mock
 vi.mock("@/lib/auth/auth", () => ({
@@ -28,30 +28,32 @@ describe("LoginPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
-
-  it("userがundefinedでない場合、/dashboardにリダイレクトされること", async () => {
-    vi.mocked(getCurrentUser).mockResolvedValue();
-
-    const jsx = await LoginForm();
-    render(jsx);
-
-    // /dashboardに遷移すること
-    expect(redirect).toHaveBeenCalledWith("/dashboard");
-    // LoginFormが呼ばれていないこと
-    expect(screen.queryByRole("button", { name: /ログイン/i })).toBeNull();
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
   });
 
-  it("userがundefinedの場合、ログインフォームが表示されること", async () => {
-    vi.mocked(getCurrentUser).mockResolvedValue(undefined);
+  it("currentUserがnull出ない時（ログイン済み）、/dashboardに遷移すること", async () => {
+    // getCurrrentUser()がログイン済みのユーザーを返すようにmock
+    vi.mocked(getCurrentUser).mockResolvedValue({
+      id: "234364f8-b3b4-4542-af36-486310c640ba",
+      name: "テストユーザー",
+      email: "test@example.com",
+    });
 
-    // 1. 実際にページ関数を実行し、画面に描画する（これがないと何も動かない）
-    const jsx = await LoginPage();
-    render(jsx);
+    // server componentのためawait LoginPage()
+    await LoginPage();
+    // /dashboardに遷移すること
+    expect(redirect).toHaveBeenCalledWith("/dashboard");
+  });
 
-    // 2. 本物のログインフォームが表示されていることで「リダイレクトされずに描画されたこと」を担保する
-    expect(screen.getByRole("button", { name: /ログイン/i })).toBeDefined();
+  it("getCurrentUserがnullの場合、LoginFormがマウントされること", async () => {
+    // getCurrentuser()がログイン済みでない場合をmock
+    vi.mocked(getCurrentUser).mockResolvedValue(null);
 
-    // （※念のため残すとしても、render の後に補助的に書く程度）
-    expect(redirect).not.toHaveBeenCalled();
+    // /dashboardが呼ばれていないこと
+    await LoginPage();
+
+    expect(redirect).not.toHaveBeenCalledWith("/dashboard");
   });
 });

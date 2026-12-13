@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
   try {
-    const { email, password } = await request.json();
+    const { email, password, remember } = await request.json();
     if (!email || !password) {
       return NextResponse.json(
         {
@@ -47,8 +47,10 @@ export async function POST(request: NextRequest) {
     // generate jwt
     const token = await generateToken(user.id);
 
-    // add cookie
-    await setAuthCookie(token);
+    if (remember) {
+      // add cookie
+      await setAuthCookie(token);
+    }
 
     return NextResponse.json(
       {
