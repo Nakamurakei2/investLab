@@ -88,7 +88,11 @@ export function SignupForm() {
           仮想資金で安心して体験
         </span>
       </div>
-      <form onSubmit={handleSubmit(onSubmit)} className="auth-form signup-form">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="auth-form signup-form"
+        noValidate
+      >
         <label className="auth-field">
           <span>お名前</span>
           <div className="auth-input-wrap">

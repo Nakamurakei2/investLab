@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const normalizedEmail = email.trim();
+    const normalizedEmail = email.trim().toLowerCase();
 
     // hash password
     const passwordHash = await hashPassword(password);

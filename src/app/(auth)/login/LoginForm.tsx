@@ -125,7 +125,7 @@ export function LoginForm() {
           <span className="fake-checkbox">
             <Check size={12} />
           </span>
-          ログイン状態を保持
+          ログイン状態を保持~!
         </label>
 
         <button className="auth-submit" type="submit">

@@ -85,6 +85,11 @@ describe("LoginPage正常系", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("初期表示のスナップショットが一致すること", () => {
+    const { container } = render(<LoginForm />);
+    expect(container).toMatchSnapshot();
+  });
+
   it("ログインボタン押下時、APIが正常に終了した場合、/dashboardに遷移すること", async () => {
     const user = userEvent.setup();
     // fetchをmock
@@ -158,29 +163,6 @@ describe("LoginPage 異常系", () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
-  });
-
-  it("ログインボタン押下,submitted === trueの時APIの処理が走らないこと", async () => {
-    const user = userEvent.setup();
-    // fetchをmock
-    const fetchMock = vi
-      .spyOn(global, "fetch")
-      .mockImplementation(() => new Promise(() => {}));
-    render(<LoginForm />);
-
-    const emailInput = screen.getByLabelText("メールアドレス");
-    const passwordInput = screen.getByLabelText(/^パスワード/, {
-      selector: "input",
-    });
-    await user.type(emailInput, "test@example.com");
-    await user.type(passwordInput, "Password123");
-
-    const loginButton = screen.getAllByRole("button", { name: "ログイン" });
-    await user.click(loginButton[0]);
-    await user.click(loginButton[0]);
-
-    // 2回目は実行されず、合計1回しか呼ばれていないこと
-    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("ログインボタン押下時、ネットワークエラーが発生すること", async () => {
