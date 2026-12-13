@@ -529,3 +529,31 @@ describe("「無料でアカウントを作成」ボタン押下時", () => {
     );
   });
 });
+
+describe("「ログイン」リンク押下処理", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it("「ログイン」リンク押下時、/loginに遷移すること", async () => {
+    const user = userEvent.setup();
+    render(<SignupForm />);
+
+    await user.type(screen.getByLabelText("お名前"), "あ");
+    await user.type(screen.getByLabelText("メールアドレス"), `a@example.com`);
+    await user.type(screen.getByLabelText("パスワード"), "12345678");
+    await user.click(
+      screen.getByLabelText("利用規約とプライバシーポリシーに同意します"),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "無料でアカウントを作成" }),
+    );
+
+    expect(screen.getByRole("link", { name: "ログイン" })).toHaveAttribute(
+      "href",
+      "/login",
+    );
+  });
+});
