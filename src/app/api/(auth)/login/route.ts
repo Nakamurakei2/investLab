@@ -44,10 +44,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // generate jwt
-    const token = await generateToken(user.id);
-
     if (remember) {
+      // generate jwt
+      const token = await generateToken(user.id);
       // add cookie
       await setAuthCookie(token);
     }
