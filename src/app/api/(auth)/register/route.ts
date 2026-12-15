@@ -1,4 +1,4 @@
-import { ErrorCodes } from "@/constrants/status-codes";
+import { ErrorCodes, SuccessCodes } from "@/constrants/status-codes";
 import { setAuthCookie } from "@/lib/auth/cookie";
 import { generateToken } from "@/lib/auth/jwt";
 import { hashPassword } from "@/lib/db/password";
@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const normalizedEmail = email.trim();
+    const normalizedEmail = email.trim().toLowerCase();
 
     // hash password
     const passwordHash = await hashPassword(password);
@@ -41,6 +41,13 @@ export async function POST(request: NextRequest) {
       "user",
     ]);
 
+    if (result.rowCount === 0) {
+      return NextResponse.json(
+        { message: "予期せぬエラーが発生しました" },
+        { status: ErrorCodes.INTERNAL_SERVER_ERROR },
+      );
+    }
+
     const rows = result.rows[0];
 
     // jwt
@@ -57,7 +64,7 @@ export async function POST(request: NextRequest) {
         createdAt: rows.created_at,
       },
       {
-        status: ErrorCodes.CREATED,
+        status: SuccessCodes.CREATED,
       },
     );
   } catch (e: unknown) {

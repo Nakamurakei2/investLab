@@ -1,5 +1,5 @@
 import { ERROR_MESSAGES } from "@/constrants/error-messages";
-import { ErrorCodes } from "@/constrants/status-codes";
+import { ErrorCodes, SuccessCodes } from "@/constrants/status-codes";
 import { hashPassword } from "@/lib/db/password";
 import { pool } from "@/lib/db/pool";
 import { NextRequest, NextResponse } from "next/server";
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
       {
         message: "パスワードを変更しました。ログイン画面へ移動します。",
       },
-      { status: ErrorCodes.SUCCESS },
+      { status: SuccessCodes.SUCCESS },
     );
   } catch (e: unknown) {
     console.error("e", e);

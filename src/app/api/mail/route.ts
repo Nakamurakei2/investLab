@@ -1,4 +1,4 @@
-import { ErrorCodes } from "@/constrants/status-codes";
+import { ErrorCodes, SuccessCodes } from "@/constrants/status-codes";
 import { generateSixDigitCode, hashVerificationCode } from "@/lib/auth/code";
 import { pool } from "@/lib/db/pool";
 import { sendPasswordResetEmail } from "@/lib/mail";
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
             message: "認証コードをメールアドレス宛に送信しました",
           },
           {
-            status: ErrorCodes.SUCCESS,
+            status: SuccessCodes.SUCCESS,
           },
         );
       }
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
           message: "認証コードを送信しました。",
         },
         {
-          status: ErrorCodes.SUCCESS,
+          status: SuccessCodes.SUCCESS,
         },
       );
     }
@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
         message: "認証コードを送信しました。",
       },
       {
-        status: ErrorCodes.SUCCESS,
+        status: SuccessCodes.SUCCESS,
       },
     );
   }
