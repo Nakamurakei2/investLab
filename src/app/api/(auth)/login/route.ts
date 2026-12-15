@@ -1,4 +1,4 @@
-import { ErrorCodes } from "@/constrants/status-codes";
+import { ErrorCodes, SuccessCodes } from "@/constrants/status-codes";
 import { setAuthCookie } from "@/lib/auth/cookie";
 import { generateToken } from "@/lib/auth/jwt";
 import { verifyPassword } from "@/lib/db/password";
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
       {
         message: "ログインに成功しました",
       },
-      { status: ErrorCodes.SUCCESS },
+      { status: SuccessCodes.SUCCESS },
     );
   } catch (e: unknown) {
     console.error("e", e);

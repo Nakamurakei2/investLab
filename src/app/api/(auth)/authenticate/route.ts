@@ -1,4 +1,4 @@
-import { ErrorCodes } from "@/constrants/status-codes";
+import { ErrorCodes, SuccessCodes } from "@/constrants/status-codes";
 import { pool } from "@/lib/db/pool";
 import bcrypt from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
       {
         message: "認証が完了しました",
       },
-      { status: ErrorCodes.SUCCESS },
+      { status: SuccessCodes.SUCCESS },
     );
 
     // if authenticationCode matches, check expires_at to check whether its available
