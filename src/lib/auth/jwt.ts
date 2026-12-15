@@ -1,4 +1,4 @@
-import { jwtVerify, SignJWT } from "jose";
+import { JWTPayload, jwtVerify, SignJWT } from "jose";
 
 const secret = new TextEncoder().encode(process.env.JWT_SECRET);
 
@@ -13,7 +13,7 @@ export async function generateToken(userId: number): Promise<string> {
 /**
  * jwtトークンが正当なものかを判別
  */
-export async function verifyToken(token: string) {
+export async function verifyToken(token: string): Promise<JWTPayload | null> {
   try {
     const { payload } = await jwtVerify(token, secret);
     return payload;
