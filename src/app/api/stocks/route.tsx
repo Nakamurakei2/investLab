@@ -25,7 +25,6 @@ export async function GET() {
     }
 
     const stocks = result.rows;
-    console.log("stocks", stocks);
 
     return NextResponse.json(
       {
