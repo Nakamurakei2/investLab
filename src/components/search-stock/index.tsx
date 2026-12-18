@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDownRight, ArrowUpRight, Search, Star } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
 type InitialFavoritesResponse = {
@@ -139,13 +140,18 @@ export const SearchStock = (props: Props) => {
           const isFavorite = watch.includes(x.id);
           const isPending = pendingIds.includes(x.id);
           const isUp = Number(x.standard_price) >= Number(x.previous_price);
-          const change = Number(x.standard_price) - Number(x.previous_price);
+          const change =
+            Math.trunc(
+              Number(x.standard_price) - Number(x.previous_price) * 100,
+            ) / 100;
 
           return (
             <div className="asset-row" key={x.id}>
               <span className="asset-name-cell">
                 <span>
-                  <strong>{x.stock_name}</strong>
+                  <Link className="asset-row-link" href={`/assets/${encodeURIComponent(x.id)}/purchase`}>
+                    <strong>{x.stock_name}</strong>
+                  </Link>
                   <small>
                     {x.stock_code} <i>·</i> {x.category}
                     <i>·</i>
