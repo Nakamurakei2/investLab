@@ -7,7 +7,6 @@ import { NextRequest, NextResponse } from "next/server";
  * ログイン中のユーザー情報を取得
  */
 export async function GET(request: NextRequest) {
-  console.log("hogehoge");
   try {
     // get Cookie from token(jwt)
     const token = request.cookies.get("auth_token")?.value;
@@ -23,7 +22,6 @@ export async function GET(request: NextRequest) {
     }
     // verify jwt token
     const verifiedToken = await verifyToken(token);
-    console.log("verifiedToken", verifiedToken);
 
     // get current user data
     const query = `

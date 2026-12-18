@@ -16,7 +16,6 @@ export default async function DashboardPage() {
     const res = await fetch("http://localhost:3000/api/me", {
       method: "GET",
       headers: {
-        "Content-Type": "application/json",
         Cookie: `auth_token=${token}`,
       },
       cache: "no-store",
