@@ -844,30 +844,6 @@ a {
   font-size: 10px;
   font-weight: 750;
 }
-.ticker-icon.toyota {
-  background: #fff0f0;
-  color: #d34d54;
-}
-.ticker-icon.apple {
-  background: #f0f1f3;
-  color: #343944;
-}
-.ticker-icon.mufg {
-  background: #fff1e9;
-  color: #c67532;
-}
-.ticker-icon.nvidia {
-  background: #ebf7ee;
-  color: #5b9d63;
-}
-.ticker-icon.sony {
-  background: #eff3fc;
-  color: #5271ae;
-}
-.ticker-icon.microsoft {
-  background: #f2f5fb;
-  color: #4d6dba;
-}
 .holding-value {
   text-align: right;
   color: #424958;
@@ -1126,6 +1102,10 @@ a {
 .result-count {
   color: #9ba1ac;
   font-size: 8px;
+}
+.asset-table {
+  height: 580px;
+  overflow-y: scroll;
 }
 .asset-table-head,
 .asset-row {

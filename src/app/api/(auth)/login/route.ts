@@ -43,12 +43,13 @@ export async function POST(request: NextRequest) {
         { status: ErrorCodes.UNAUTHORIZED },
       );
     }
-
+    // generate jwt
+    const token = await generateToken(user.id);
+    // add cookie
+    await setAuthCookie(token);
     if (remember) {
-      // generate jwt
-      const token = await generateToken(user.id);
-      // add cookie
-      await setAuthCookie(token);
+      // 有効期限を変更する
+      await setAuthCookie(token, true);
     }
 
     return NextResponse.json(

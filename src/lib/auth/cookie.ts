@@ -7,7 +7,10 @@ export async function getAuthCookie(): Promise<string | null> {
   return cookieStore.get(COOKIE_NAME)?.value ?? null;
 }
 
-export async function setAuthCookie(token: string): Promise<void> {
+export async function setAuthCookie(
+  token: string,
+  rememberMe = false,
+): Promise<void> {
   const cookieStore = await cookies();
 
   cookieStore.set(COOKIE_NAME, token, {
@@ -15,7 +18,7 @@ export async function setAuthCookie(token: string): Promise<void> {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: rememberMe ? 60 * 60 * 24 * 7 : undefined,
   });
 }
 
