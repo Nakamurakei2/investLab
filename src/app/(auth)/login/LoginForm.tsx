@@ -46,7 +46,6 @@ export function LoginForm() {
 
       if (!res.ok) {
         const data = await res.json();
-        console.error("data", data);
         toast.error(data.message);
         return;
       }

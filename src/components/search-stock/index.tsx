@@ -1,5 +1,6 @@
 "use client";
 
+import { Stock } from "@/types/stock";
 import { ArrowDownRight, ArrowUpRight, Search, Star } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -7,17 +8,6 @@ import { useMemo, useState } from "react";
 type InitialFavoritesResponse = {
   message: string;
   favorites: { brand_id: string }[];
-};
-
-type Stock = {
-  id: string;
-  stock_name: string;
-  stock_code: string;
-  asset_type: string;
-  standard_price: number;
-  previous_price: number;
-  category: string;
-  description: string;
 };
 
 type Props = {
@@ -78,6 +68,7 @@ export const SearchStock = (props: Props) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ baseId: stockId }),
+        signal: AbortSignal.timeout(10000),
       });
 
       if (!res.ok) {
@@ -149,7 +140,10 @@ export const SearchStock = (props: Props) => {
             <div className="asset-row" key={x.id}>
               <span className="asset-name-cell">
                 <span>
-                  <Link className="asset-row-link" href={`/assets/${encodeURIComponent(x.id)}/purchase`}>
+                  <Link
+                    className="asset-row-link"
+                    href={`/assets/${encodeURIComponent(x.id)}/purchase`}
+                  >
                     <strong>{x.stock_name}</strong>
                   </Link>
                   <small>

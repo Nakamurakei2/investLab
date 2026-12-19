@@ -19,6 +19,7 @@ export const getAllFavorites = async () => {
       Cookie: `auth_token=${token}`,
     },
     cache: "no-store",
+    signal: AbortSignal.timeout(10000),
   });
 
   if (res.status === ErrorCodes.UNAUTHORIZED) {

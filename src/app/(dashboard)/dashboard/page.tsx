@@ -10,26 +10,32 @@ type User = {
 
 export default async function DashboardPage() {
   let user: User | null = null;
+  let isUnauthorized = false;
+
   try {
     const token = await getAuthCookie();
-
     const res = await fetch("http://localhost:3000/api/me", {
       method: "GET",
       headers: {
         Cookie: `auth_token=${token}`,
       },
       cache: "no-store",
+      signal: AbortSignal.timeout(10000),
     });
 
     // 認証できない場合
     if (!res.ok) {
-      redirect("/login");
+      isUnauthorized = true;
     }
     user = await res.json();
   } catch (e: unknown) {
     console.error("e", e);
 
     return <div>データ取得中にネットワークエラーが発生しました。</div>;
+  }
+
+  if (isUnauthorized) {
+    redirect("/login");
   }
 
   if (!user) {

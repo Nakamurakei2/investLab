@@ -1,17 +1,8 @@
-type Stock = {
-  id: string;
-  stock_name: string;
-  stock_code: string;
-  asset_type: string;
-  standard_price: number;
-  previous_price: number;
-  category: string;
-  description: string;
-};
-
 /**
  * 銘柄一覧取得API
  */
+
+import { Stock } from "@/types/stock";
 
 export const getAllStocks = async (): Promise<Stock[]> => {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
@@ -19,6 +10,7 @@ export const getAllStocks = async (): Promise<Stock[]> => {
   const res = await fetch(`${baseUrl}/api/stocks`, {
     method: "GET",
     cache: "no-store",
+    signal: AbortSignal.timeout(10000),
   });
 
   if (!res.ok) {

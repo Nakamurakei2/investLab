@@ -14,7 +14,6 @@ export default async function AssetsPage() {
     getAllStocks(),
     getAllFavorites(),
   ]);
-  console.log("stockResult", stockResult);
 
   if (stockResult.status === "rejected") {
     console.error("銘柄取得エラー", stockResult.reason);
