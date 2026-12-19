@@ -98,6 +98,14 @@ export function AppShell({
             <CircleHelp size={18} />
             <span>ヘルプセンター</span>
           </a>
+          <Link
+            href="/privacy"
+            onClick={() => setMenuOpen(false)}
+            className={`nav-link ${path === "/privacy" ? "nav-active" : ""}`}
+          >
+            <ShieldCheck size={18} />
+            <span>プライバシーポリシー</span>
+          </Link>
         </nav>
         <div className="sidebar-bottom">
           <div className="simulation-note">

@@ -162,7 +162,10 @@ export function SignupForm() {
             {accepted && <Check size={12} />}
           </span>
 
-          <span>利用規約とプライバシーポリシーに同意します</span>
+          <span>
+            利用規約と
+            <Link href={"/privacy"}>プライバシーポリシーに同意します</Link>
+          </span>
         </label>
         {errors.checkbox && (
           <p className="error-message">{errors.checkbox.message}</p>
