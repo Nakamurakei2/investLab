@@ -1,17 +1,7 @@
 "use client";
 import { TrendingUp } from "lucide-react";
 import { SearchStock } from "@/components/search-stock";
-
-type Stock = {
-  id: string;
-  stock_name: string;
-  stock_code: string;
-  asset_type: string;
-  standard_price: number;
-  previous_price: number;
-  category: string;
-  description: string;
-};
+import { Stock } from "@/types/stock";
 
 export type Props = {
   stocks: Stock[];
