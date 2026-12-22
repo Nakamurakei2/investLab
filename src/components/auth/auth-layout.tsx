@@ -107,7 +107,7 @@ export function AuthLayout({
           {children}
           <p className="auth-legal">
             続行すると、InvestLabの利用規約と
-            <Link href="/privacy">プライバシーポリシー</Link>
+            <Link href="/privacy-policy">プライバシーポリシー</Link>
             に同意したものとみなされます。
           </p>
         </div>

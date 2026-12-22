@@ -3,6 +3,7 @@ import AssetsForm from "./AssetForm";
 import { getAllFavorites } from "@/lib/api/favorites";
 import { redirect } from "next/navigation";
 import { getAuthCookie } from "@/lib/auth/cookie";
+import { Favorites } from "@/types/favorite";
 
 export default async function AssetsPage() {
   const token = await getAuthCookie();
@@ -25,8 +26,8 @@ export default async function AssetsPage() {
       />
     );
   }
-  const favorites =
-    favoriteResult.status === "fulfilled" ? favoriteResult.value : [];
+  const favorites: Favorites[] =
+    favoriteResult.status === "fulfilled" ? favoriteResult.value.favorites : [];
 
   const warningMessage =
     favoriteResult.status === "rejected"

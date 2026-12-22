@@ -1,18 +1,19 @@
 "use client";
 
+import { ERROR_MESSAGES } from "@/constrants/error-messages";
 import { Stock } from "@/types/stock";
 import { ArrowDownRight, ArrowUpRight, Search, Star } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 
 type InitialFavoritesResponse = {
-  message: string;
-  favorites: { brand_id: string }[];
+  brand_id: string;
 };
 
 type Props = {
   stocks: Stock[];
-  initialFavorites?: InitialFavoritesResponse;
+  initialFavorites?: InitialFavoritesResponse[];
 };
 
 export const SearchStock = (props: Props) => {
@@ -24,8 +25,8 @@ export const SearchStock = (props: Props) => {
   const [market, setMarket] = useState("すべて");
   // 初期値にDBから渡された initialFavorites から brand_id の配列を抽出してセット
   const [watch, setWatch] = useState<string[]>(() =>
-    Array.isArray(initialFavorites?.favorites)
-      ? initialFavorites.favorites.map((item) => item.brand_id)
+    Array.isArray(initialFavorites)
+      ? initialFavorites.map((item) => item.brand_id)
       : [],
   );
   // 通信中の銘柄IDを保持して二重送信を防止
@@ -62,7 +63,7 @@ export const SearchStock = (props: Props) => {
     );
 
     try {
-      const res = await fetch("api/favorites", {
+      const res = await fetch("/api/favorites", {
         method: currentlyFavorite ? "DELETE" : "POST",
         headers: {
           "Content-Type": "application/json",
@@ -74,14 +75,20 @@ export const SearchStock = (props: Props) => {
       if (!res.ok) {
         throw new Error("お気に入りの更新に失敗しました");
       }
-    } catch (error: unknown) {
+    } catch (e: unknown) {
       // 失敗時は元の状態に戻す
       setWatch((prev) =>
         currentlyFavorite
           ? [...prev, stockId]
           : prev.filter((id) => id !== stockId),
       );
-      console.error(error);
+      console.error(e);
+
+      if (e instanceof Error && e.name === "TimeoutError") {
+        toast.error(ERROR_MESSAGES.COMMON.TIMEOUT_ERORR);
+        return;
+      }
+      toast.error(ERROR_MESSAGES.COMMON.INTERNAL_SERVER_ERROR);
     } finally {
       setPendingIds((prev) => prev.filter((id) => id !== stockId));
     }
@@ -149,7 +156,6 @@ export const SearchStock = (props: Props) => {
                   <small>
                     {x.stock_code} <i>·</i> {x.category}
                     <i>·</i>
-                    {x.description}
                   </small>
                 </span>
               </span>

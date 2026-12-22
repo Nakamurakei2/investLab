@@ -99,9 +99,9 @@ export function AppShell({
             <span>ヘルプセンター</span>
           </a>
           <Link
-            href="/privacy"
+            href="/privacy-policy"
             onClick={() => setMenuOpen(false)}
-            className={`nav-link ${path === "/privacy" ? "nav-active" : ""}`}
+            className={`nav-link ${path === "/privacy-policy" ? "nav-active" : ""}`}
           >
             <ShieldCheck size={18} />
             <span>プライバシーポリシー</span>

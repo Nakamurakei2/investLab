@@ -35,7 +35,7 @@ export function LoginForm() {
 
   const onSubmit = async (loginData: LoginUserInput) => {
     try {
-      const res = await fetch("api/login", {
+      const res = await fetch("/api/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

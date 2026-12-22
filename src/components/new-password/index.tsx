@@ -24,7 +24,7 @@ export const NewPasswordForm = (props: Props) => {
     };
 
     try {
-      const res = await fetch("api/new-password", {
+      const res = await fetch("/api/new-password", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
