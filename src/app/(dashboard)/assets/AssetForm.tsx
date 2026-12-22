@@ -2,16 +2,24 @@
 import { TrendingUp } from "lucide-react";
 import { SearchStock } from "@/components/search-stock";
 import { Stock } from "@/types/stock";
+import { Favorites } from "@/types/favorite";
+import { toast } from "sonner";
 
 export type Props = {
   stocks: Stock[];
   errorMessage?: string;
-  initialFavorites: string[];
+  initialFavorites: Favorites[];
   warningMessage?: string;
 };
 
 export default function AssetsForm(props: Props) {
   const { stocks, initialFavorites, errorMessage, warningMessage } = props;
+
+  if (errorMessage) {
+    toast.error(errorMessage);
+  } else if (warningMessage) {
+    toast.warning(warningMessage);
+  }
 
   return (
     <div className="page-content">

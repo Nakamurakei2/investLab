@@ -39,7 +39,7 @@ export function SignupForm() {
 
   const onSubmit = async (userInputs: CreateUserInput) => {
     try {
-      const res = await fetch("api/register", {
+      const res = await fetch("/api/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -164,7 +164,9 @@ export function SignupForm() {
 
           <span>
             利用規約と
-            <Link href={"/privacy"}>プライバシーポリシーに同意します</Link>
+            <Link href={"/privacy-policy"}>
+              プライバシーポリシーに同意します
+            </Link>
           </span>
         </label>
         {errors.checkbox && (

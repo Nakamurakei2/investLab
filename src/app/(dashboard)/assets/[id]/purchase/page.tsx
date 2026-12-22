@@ -61,7 +61,11 @@ export default async function PurchasePage({
           <div className="purchase-section-label">購入内容</div>
           <h2>購入数量を入力</h2>
           <p className="purchase-help">仮想資金を使用する購入画面です。</p>
-          <PurchaseInput isFund={stock.category.includes("投資信託")} price={Number(stock.standard_price)} />
+          <PurchaseInput
+            isFund={stock.category.includes("投資信託")}
+            price={Number(stock.standard_price)}
+            stockId={id}
+          />
         </section>
       </div>
     </div>

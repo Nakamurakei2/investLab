@@ -22,7 +22,7 @@ export function ResetPasswordForm() {
     if (!email) return;
 
     try {
-      const res = await fetch("api/mail", {
+      const res = await fetch("/api/mail", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -60,7 +60,7 @@ export function ResetPasswordForm() {
     };
 
     try {
-      const res = await fetch("api/authenticate", {
+      const res = await fetch("/api/authenticate", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
