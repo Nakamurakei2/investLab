@@ -24,8 +24,8 @@ CREATE TABLE IF NOT EXISTS password_reset_code (
 -- 銘柄テーブル
 CREATE TABLE IF NOT EXISTS brand_names (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  stock_name TEXT NOT NULL,
-  stock_code TEXT UNIQUE,
+  stock_name TEXT NOT NULL, -- 株名
+  stock_code TEXT UNIQUE, -- 証券コード
   asset_type TEXT NOT NULL, -- 投資信託か個別株か
   standard_price NUMERIC NOT NULL,
   previous_price NUMERIC NOT NULL DEFAULT 0,

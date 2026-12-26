@@ -41,33 +41,36 @@ export default function OrdersHistoryForm(props: Props) {
 
   // 現在のDB構成（stock_held）では購入＝即時約定のためすべて「約定済み」扱い
   const formattedRows = orders.map((order) => {
+    // 投資信託かどうか
     const isFund = order.asset_type === "mutual_fund";
+    // 購入数
     const qty = Number(order.quantity);
+    // 購入時の単価
     const avgPrice = Number(order.unit_price);
-    const code = order.stock_code ?? "FUND";
-
+    // 投資信託：${購入数}口、個別株：${購入数}株
     const formattedQty = `${qty.toLocaleString("ja-JP")} ${isFund ? "口" : "株"}`;
+    // 通過変換後の単価
     const formattedPrice =
       order.asset_type === "us_stock"
         ? `$${avgPrice.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
         : `¥${Math.round(avgPrice).toLocaleString("ja-JP")}`;
 
     return {
-      id: order.id,
-      stockCode: order.stock_code,
-      symbol: code,
-      name: order.stock_name,
-      side: order.side ? "買い" : "売り",
+      id: order.id, // 注文ID
+      stockCode: order.stock_code, // 証券コード
+      name: order.stock_name, // 商品名
+      side: order.side ? "買い" : "売り", // 「買い」注文か「売り」注文か
       type: "成行",
-      shares: formattedQty,
-      price: isFund ? `基準価額 ${formattedPrice}` : formattedPrice,
-      date: formatOrderDate(order.created_at),
-      status: "約定済み",
+      shares: formattedQty, // 保有数
+      price: isFund ? `基準価額 ${formattedPrice}` : formattedPrice, // 購入時の単価
+      date: formatOrderDate(order.created_at), // 購入日時
+      status: "約定済み", // ステータス「状態」
       kind: "done" as "done" | "pending",
-      assetType: order.asset_type,
+      assetType: order.asset_type, // 投資信託か個別株か
     };
   });
 
+  //
   const visible = formattedRows.filter(
     (r) =>
       filter === "すべて" ||
@@ -102,7 +105,7 @@ export default function OrdersHistoryForm(props: Props) {
           <strong>{String(formattedRows.length).padStart(2, "0")}</strong>
           <small>累計</small>
         </div>
-        <div>
+        {/* <div>
           <span>約定待ち</span>
           <strong className="amber-text">
             {String(pendingCount).padStart(2, "0")}
@@ -113,7 +116,7 @@ export default function OrdersHistoryForm(props: Props) {
           <span>約定済み</span>
           <strong>{String(doneCount).padStart(2, "0")}</strong>
           <small>累計約定</small>
-        </div>
+        </div> */}
       </div>
 
       <section className="panel orders-panel">
@@ -127,7 +130,7 @@ export default function OrdersHistoryForm(props: Props) {
           </button>
         </div>
 
-        <div className="filter-row">
+        {/* <div className="filter-row">
           <div className="filter-tabs">
             {["すべて", "約定待ち", "約定済み"].map((x) => (
               <button
@@ -143,7 +146,7 @@ export default function OrdersHistoryForm(props: Props) {
               </button>
             ))}
           </div>
-        </div>
+        </div> */}
 
         <div className="orders-table">
           <div className="orders-head">
@@ -186,11 +189,11 @@ export default function OrdersHistoryForm(props: Props) {
                           : "toyota"
                     }`}
                   >
-                    {x.symbol.slice(0, 1)}
+                    {x.stockCode.slice(0, 1)}
                   </span>
                   <span>
                     <strong>{x.name}</strong>
-                    <small>{x.symbol}</small>
+                    <small>{x.stockCode}</small>
                   </span>
                 </Link>
                 <span className="side-badge side-buy">
