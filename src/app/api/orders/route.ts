@@ -29,12 +29,12 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { amount, stockId } = await request.json();
-
+  const { amount, stockId, idempotencyKey } = await request.json();
   if (
     !stockId ||
     typeof amount !== "number" ||
     !Number.isSafeInteger(amount) ||
+    !idempotencyKey ||
     amount <= 0
   ) {
     return NextResponse.json(
@@ -49,7 +49,31 @@ export async function POST(request: NextRequest) {
   try {
     await client.query("BEGIN");
 
-    // 1. 購入する銘柄の価格・銘柄名・種別（asset_type）をDBから取得
+    // 冪等性確認
+    const duplicateCheckQuery = `
+    SELECT id, total_amount
+    FROM order_history
+    WHERE idempotency_key = $1 AND user_id = $2
+    `;
+    const duplicateResult = await client.query(duplicateCheckQuery, [
+      idempotencyKey,
+      userId,
+    ]);
+    if (duplicateResult.rowCount && duplicateResult.rowCount > 0) {
+      await client.query("ROLLBACK");
+      return NextResponse.json(
+        {
+          message: "この注文はすでに受付終了しています。",
+          orderId: duplicateResult.rows[0].id,
+          totalCost: duplicateResult.rows[0].total_amount,
+        },
+        {
+          status: SuccessCodes.SUCCESS,
+        },
+      );
+    }
+
+    // 購入する銘柄の価格・銘柄名・種別（asset_type）をDBから取得
     const stockPriceQuery = `
       SELECT stock_name, asset_type, standard_price
       FROM brand_names
@@ -69,13 +93,12 @@ export async function POST(request: NextRequest) {
     const assetType = stockResult.rows[0].asset_type;
     const stockPrice = Number(stockResult.rows[0].standard_price);
 
-    // 2. 投資信託か個別株・ETFかで支払金額（totalCost）と取得数量（purchaseQuantity）を計算
+    // 投資信託か個別株・ETFかで支払金額（totalCost）と取得数量（purchaseQuantity）を計算
     let totalCost = 0;
     let purchaseQuantity = 0;
     let unitLabel = "株";
 
     if (assetType === "mutual_fund") {
-      // 【投資信託】amount は「購入金額（円）」
       if (amount < 100) {
         await client.query("ROLLBACK");
         return NextResponse.json(
@@ -84,18 +107,16 @@ export async function POST(request: NextRequest) {
         );
       }
       totalCost = amount;
-      // 基準価額（1万口あたり）から取得口数を算出（小数第4位まで保持）
       purchaseQuantity =
         Math.floor((amount / stockPrice) * 10000 * 10000) / 10000;
       unitLabel = "口";
     } else {
-      // 【個別株・ETF】amount は「購入株数（株）」
       purchaseQuantity = amount;
       totalCost = stockPrice * amount;
       unitLabel = "株";
     }
 
-    // 3. すでに保有している商品かを確認（行ロック）
+    // すでに保有している商品かを確認（行ロック）
     const existingQuery = `
       SELECT quantity, average_price
       FROM stock_held
@@ -104,8 +125,11 @@ export async function POST(request: NextRequest) {
     `;
     const existingResult = await client.query(existingQuery, [userId, stockId]);
 
-    if (existingResult.rowCount === 0) {
-      // 4-A. 初めて対象を購入する場合
+    const isFirstPurchase = existingResult.rowCount === 0;
+    let totalHeldQuantity = 0;
+
+    if (isFirstPurchase) {
+      // 初めて対象を購入する場合
       const purchaseQuery = `
         INSERT INTO stock_held (user_id, brand_id, quantity, average_price)
         VALUES ($1, $2, $3, $4)
@@ -126,20 +150,9 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      await client.query("COMMIT");
-
-      const displayQty = Number(purchaseResult.rows[0].quantity).toLocaleString(
-        "ja-JP",
-      );
-      return NextResponse.json(
-        {
-          message: `${stockName}を${displayQty}${unitLabel}購入しました。`,
-          totalCost,
-        },
-        { status: SuccessCodes.SUCCESS },
-      );
+      totalHeldQuantity = Number(purchaseResult.rows[0].quantity);
     } else {
-      // 4-B. すでに対象を購入している場合（買い増し）
+      // すでに対象を購入している場合（買い増し）
       const prevQuantity = Number(existingResult.rows[0].quantity);
       const prevAvgPrice = Number(existingResult.rows[0].average_price);
 
@@ -169,23 +182,76 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      await client.query("COMMIT");
+      totalHeldQuantity = Number(updateResult.rows[0].quantity);
+    }
 
-      const displayAddedQty = purchaseQuantity.toLocaleString("ja-JP");
-      const displayTotalQty = Number(
-        updateResult.rows[0].quantity,
-      ).toLocaleString("ja-JP");
+    // ここに注文履歴テーブル（orders）への INSERT を入れる（新規・買い増し共通）
+    const insertOrderQuery = `
+      INSERT INTO order_history (
+        user_id,
+        brand_id,
+        side,
+        quantity,
+        unit_price,
+        total_amount,
+        idempotency_key
+      )
+      VALUES ($1, $2, 'buy', $3, $4, $5, $6)
+      RETURNING id
+    `;
+    const orderResult = await client.query(insertOrderQuery, [
+      userId,
+      stockId,
+      purchaseQuantity,
+      stockPrice,
+      totalCost,
+      idempotencyKey,
+    ]);
+
+    if (orderResult.rowCount === 0) {
+      await client.query("ROLLBACK");
       return NextResponse.json(
-        {
-          message: `${stockName}を${displayAddedQty}${unitLabel}買い増ししました（合計: ${displayTotalQty}${unitLabel}）。`,
-          totalCost,
-        },
-        { status: SuccessCodes.SUCCESS },
+        { message: "注文履歴の記録に失敗しました。" },
+        { status: ErrorCodes.INTERNAL_SERVER_ERROR },
       );
     }
+
+    await client.query("COMMIT");
+
+    const displayPurchasedQty = purchaseQuantity.toLocaleString("ja-JP");
+    const displayTotalQty = totalHeldQuantity.toLocaleString("ja-JP");
+    const responseMessage = isFirstPurchase
+      ? `${stockName}を${displayPurchasedQty}${unitLabel}購入しました。`
+      : `${stockName}を${displayPurchasedQty}${unitLabel}買い増ししました（合計: ${displayTotalQty}${unitLabel}）。`;
+
+    return NextResponse.json(
+      {
+        message: responseMessage,
+        orderId: orderResult.rows[0].id,
+        totalCost,
+      },
+      { status: SuccessCodes.SUCCESS },
+    );
   } catch (e: unknown) {
     await client.query("ROLLBACK");
     console.error("Purchase API error:", e);
+
+    // UNIQUE制約エラーに火かかった場合
+    if (
+      typeof e === "object" &&
+      e !== null &&
+      "code" in e &&
+      e.code === "23505"
+    ) {
+      return NextResponse.json(
+        {
+          message: "この注文はすでに処理中です。",
+        },
+        {
+          status: ErrorCodes.CONFLICT,
+        },
+      );
+    }
 
     return NextResponse.json(
       { message: "予期せぬエラーが発生しました。" },

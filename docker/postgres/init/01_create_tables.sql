@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS brand_names (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   stock_name TEXT NOT NULL,
   stock_code TEXT UNIQUE,
-  asset_type TEXT NOT NULL,
+  asset_type TEXT NOT NULL, -- 投資信託か個別株か
   standard_price NUMERIC NOT NULL,
   previous_price NUMERIC NOT NULL DEFAULT 0,
   category TEXT NOT NULL,
@@ -98,3 +98,17 @@ CREATE TABLE IF NOT EXISTS stock_held (
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE(user_id, brand_id)
 );
+
+-- 注文履歴テーブル
+CREATE TABLE IF NOT EXISTS order_history (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  brand_id UUID NOT NULL REFERENCES brand_names(id) ON DELETE CASCADE,
+  side VARCHAR(10) NOT NULL, -- 「売り」か「買い」か
+  quantity NUMERIC NOT NULL, -- 保有数量（株数・口数）
+  unit_price NUMERIC NOT NULL, -- 購入時の単価
+  total_amount NUMERIC NOT NULL, -- 購入した合計金額
+  idempotency_key UUID NOT NULL UNIQUE, -- 冪等性キー（二重処理禁止）
+  created_at TIMESTAMPTZ NOT null DEFAULT CURRENT_TIMESTAMP
+);
+

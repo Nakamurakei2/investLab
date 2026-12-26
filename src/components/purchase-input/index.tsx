@@ -32,6 +32,10 @@ export function PurchaseInput({
   const estimatedUnits =
     valid && isFund && price > 0 ? Math.floor((amount / price) * 10000) : 0;
 
+  // 冪等性キー
+  const [idempotencyKey, setIdempotencyKey] = useState(() =>
+    crypto.randomUUID(),
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   /**
@@ -47,6 +51,7 @@ export function PurchaseInput({
     const orderValue = {
       amount,
       stockId,
+      idempotencyKey,
     };
 
     try {
@@ -73,6 +78,8 @@ export function PurchaseInput({
 
       toast.success(data.message);
       setValue("");
+      // 新しい注文のため新しくキーを再発行
+      setIdempotencyKey(crypto.randomUUID());
       router.refresh();
     } catch (e: unknown) {
       console.error("e", e);
