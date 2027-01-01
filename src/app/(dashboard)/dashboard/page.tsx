@@ -8,6 +8,10 @@ type User = {
   role: "user" | "admin";
 };
 
+/**
+ * ログイン中のユーザーが保有している資産の推移
+ * @returns
+ */
 export default async function DashboardPage() {
   let user: User | null = null;
   let isUnauthorized = false;

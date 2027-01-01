@@ -101,6 +101,7 @@ export function DashboardForm(user: Props) {
   const [range, setRange] = useState("1M"),
     [chartMode, setChartMode] = useState("資産推移");
   const points = charts[range];
+  console.log("points", points);
 
   return (
     <div className="page-content dashboard-page">

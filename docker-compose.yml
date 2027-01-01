@@ -53,5 +53,23 @@ services:
       - "1025:1025" # SMTP送信ポート
       - "8025:8025" # ブラウザで受信メールを見るWeb画面
 
+  batch:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: investlab-batch
+    restart: unless-stopped
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      # ▼ localhost ではなくサービス名の「postgres」を指定する
+      DATABASE_URL: postgresql://${POSTGRES_USER:-investlab}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-investlab}
+      TZ: Asia/Tokyo
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: npx tsx scripts/worker.ts
+
 volumes:
   investlab-postgres-data:
