@@ -8,7 +8,9 @@ import { NextResponse } from "next/server";
 export async function GET() {
   try {
     const query = `
-    SELECT id, stock_name, stock_code, asset_type, standard_price, previous_price, category, description
+    SELECT id, stock_name, stock_code, asset_type, standard_price, previous_price,
+      category, description, detail_summary, dividend_yield, expense_ratio,
+      trading_unit, risk_level
     FROM brand_names
     `;
 

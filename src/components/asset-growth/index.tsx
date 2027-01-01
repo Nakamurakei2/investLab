@@ -1,5 +1,6 @@
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { SetStateAction } from "react";
+import { AssetChart } from "../asset-chart";
 
 type Props = {
   chartMode: string;
@@ -12,6 +13,22 @@ type Props = {
 
 export const AssetGrowth = (props: Props) => {
   const { chartMode, setChartMode, charts, range, setRange, points } = props;
+  console.log("points!", points);
+  const chartData = points
+    .split(" ")
+    .map((point, index) => {
+      const [, rawValue] = point.split(",");
+      const value = Number(rawValue);
+      if (!Number.isFinite(value)) return null;
+      const date = new Date(Date.UTC(2026, 0, index + 1));
+      return {
+        time: date.toISOString().slice(0, 10),
+        value: 120 - value,
+      };
+    })
+    .filter(
+      (point): point is { time: string; value: number } => point !== null,
+    );
 
   return (
     <section className="panel chart-panel">
@@ -57,65 +74,7 @@ export const AssetGrowth = (props: Props) => {
           </div>
         </div>
       </div>
-      <div className="chart-wrap">
-        <div className="chart-ylabels">
-          <span>¥13M</span>
-          <span>¥12M</span>
-          <span>¥11M</span>
-          <span>¥10M</span>
-        </div>
-        <div className="chart-plot">
-          <div className="chart-gridlines">
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
-          <svg
-            className="asset-chart"
-            viewBox="0 0 588 126"
-            preserveAspectRatio="none"
-            role="img"
-            aria-label={`${range}の資産推移グラフ`}
-          >
-            <defs>
-              <linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stopColor="#3867ed" stopOpacity=".18" />
-                <stop offset="100%" stopColor="#3867ed" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <polygon
-              points={`0,126 ${points} 588,126`}
-              fill="url(#chart-fill)"
-            />
-            <polyline
-              points={points}
-              fill="none"
-              stroke="#3867ed"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-            <circle
-              cx="588"
-              cy="3"
-              r="4.5"
-              fill="#3867ed"
-              stroke="white"
-              strokeWidth="2"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-          <div className="chart-xlabels">
-            <span>10/12</span>
-            <span>10/19</span>
-            <span>10/26</span>
-            <span>11/02</span>
-            <span>11/10</span>
-          </div>
-        </div>
-      </div>
+      <AssetChart data={chartData} />
     </section>
   );
 };

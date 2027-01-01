@@ -7,6 +7,11 @@ export type Stock = {
   previous_price: number;
   category: string;
   description: string;
+  detail_summary: string | null;
+  dividend_yield: number;
+  expense_ratio: number;
+  trading_unit: number;
+  risk_level: number;
 };
 
 export type Order = {
@@ -32,3 +37,11 @@ export type HistoryOrder = {
   total_amount: string;
   unit_price: string;
 };
+
+export type stockPriceHistory = {
+  price: string;
+  created_at: string;
+};
+
+export const periods = ["1D", "1W", "1M", "3M", "1Y", "ALL"] as const;
+export type Periods = (typeof periods)[number];
